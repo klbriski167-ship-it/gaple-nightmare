@@ -4,9 +4,9 @@ Domino Gaple 4 pemain dengan 3 bot **AI Nightmare**, **Mode Advisor** untuk meja
 
 <table>
 <tr>
-<td><img src="docs/screenshots/game-desktop.png" alt="Permainan melawan bot" width="100%"></td>
-<td><img src="docs/screenshots/advisor-desktop.png" alt="Mode Advisor" width="100%"></td>
-<td><img src="docs/screenshots/game-mobile.png" alt="Tampilan ponsel" width="230"></td>
+<td><img src="docs/screenshots/game-landscape.png" alt="Permainan di ponsel, layar mendatar" width="100%"></td>
+<td><img src="docs/screenshots/game-desktop.png" alt="Permainan di layar lebar" width="100%"></td>
+<td><img src="docs/screenshots/game-mobile.png" alt="Permainan di ponsel, layar tegak" width="230"></td>
 </tr>
 </table>
 
@@ -19,6 +19,7 @@ Domino Gaple 4 pemain dengan 3 bot **AI Nightmare**, **Mode Advisor** untuk meja
 - **Rekomendasi kartu** lengkap dengan peluang menang, perkiraan poin, dan alasannya.
 - **Undo** (di permainan dan di Advisor) serta **riwayat** langkah per ronde dan antar-ronde.
 - **Offline**: PWA + service worker; semua data tersimpan di perangkat.
+- **Tata letak meja**: di layar mendatar, lawan duduk di kiri, atas, dan kanan meja, dan Anda di bawah. Di layar tegak, ketiga lawan ditampilkan di atas meja.
 - **Tema meja hijau gelap dengan aksen emas**, nyaman di ponsel maupun desktop.
 
 ## Menjalankan di komputer
@@ -52,7 +53,7 @@ Aplikasi memakai `base: './'`, jadi bisa dipasang di sub-path mana pun (misalnya
 
 ### Melawan bot
 
-- Anda duduk di bawah dan berpartner dengan **Bot Seberang**; **Bot Kanan** dan **Bot Kiri** adalah lawan.
+- Anda duduk di bawah dan berpartner dengan **Bot Seberang**; **Bot Kanan** dan **Bot Kiri** adalah lawan. Di layar mendatar, posisi mereka mengelilingi meja; di layar tegak, ketiganya tampil di atas meja.
 - Kartu yang bisa dimainkan berkilau. Ketuk kartu, lalu pilih sisi kiri atau kanan bila kedua ujung cocok.
 - **Undo** mundur ke sebelum langkah terakhir Anda. **Saran AI** menampilkan rekomendasi langkah. **Riwayat** menampilkan log ronde ini. **Ulangi dari awal** memulai ronde baru.
 - Permainan disimpan otomatis. Dari menu utama, pilih **Lanjutkan Permainan** untuk melanjutkannya.
@@ -70,6 +71,8 @@ Untuk menemani permainan gaple sungguhan:
 Mode Advisor tidak pernah meminta kartu lawan. AI menebak kartu lawan dari jumlah kartu dan dari pass. Panel **Info lawan** menampilkan nilai yang pasti tidak dimiliki seorang pemain (karena ia pass saat nilai itu di ujung meja).
 
 **Undo** membatalkan catatan terakhir, **Reset** mengosongkan semuanya.
+
+![Mode Advisor](docs/screenshots/advisor-desktop.png)
 
 ## Aturan yang diterapkan
 

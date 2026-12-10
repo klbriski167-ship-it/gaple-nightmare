@@ -13,6 +13,7 @@ import { Sheet } from '../components/Sheet';
 import { TileView } from '../components/TileView';
 import { GAME_SEAT_NAMES, actionLabel, sideLabel } from '../lib/format';
 import { KEYS, appendHistory, remove, save, type Settings } from '../lib/storage';
+import { useMedia } from '../lib/useMedia';
 
 export interface GameView {
   match: MatchState;
@@ -38,6 +39,16 @@ export function isGameView(value: unknown): value is GameView {
 }
 
 const SEAT_CLASS = ['', 'seat--right', 'seat--top', 'seat--left'];
+
+/** Ikon siluet pemain (SVG sebaris, tanpa aset eksternal). */
+function AvatarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="8.2" r="4.1" />
+      <path d="M3.8 20.6c0-4.3 3.7-7.1 8.2-7.1s8.2 2.8 8.2 7.1z" />
+    </svg>
+  );
+}
 
 function ResultTable({ result }: { result: ScoreOutcome }) {
   const teamName = (team: number): string => (team === 0 ? 'Tim Anda' : 'Tim Lawan');
@@ -123,6 +134,7 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
   const [showHistory, setShowHistory] = useState(false);
   const [matchOver, setMatchOver] = useState<MatchState | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  const bigTable = useMedia('(orientation: landscape) and (min-height: 560px)');
 
   const round = useMemo(() => replayRound(view.setup, view.actions), [view.setup, view.actions]);
   const lastAction = view.actions[view.actions.length - 1] ?? null;
@@ -313,14 +325,19 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
           const active = round.status === 'playing' && round.turn === seat;
           return (
             <div key={seat} className={`seat ${SEAT_CLASS[seat]}${active ? ' seat--active' : ''}`}>
-              <div className="seat__name">
-                <span>{GAME_SEAT_NAMES[seat]}</span>
+              <div className="seat__badge">
+                <span className="avatar">
+                  <AvatarIcon />
+                </span>
                 {thinking === seat && <span className="badge badge--think">pikir</span>}
+                <span className="seat__id">
+                  <span className="seat__name">{GAME_SEAT_NAMES[seat]}</span>
+                  <span className="seat__role">{seat === 2 ? 'Partner' : 'Lawan'}</span>
+                </span>
               </div>
-              <div className="seat__role">{seat === 2 ? 'Partner' : 'Lawan'}</div>
               <div className="seat__tiles" aria-label={`${round.hands[seat].length} kartu`}>
                 {round.hands[seat].map((t) => (
-                  <TileView key={t} id={t} faceDown orientation="v" size={11} />
+                  <TileView key={t} id={t} faceDown orientation="v" />
                 ))}
                 {round.hands[seat].length === 0 && <span className="badge badge--you">habis</span>}
               </div>
@@ -330,7 +347,7 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
                     <span className="badge badge--pass">pass</span>
                   ) : (
                     <>
-                      <TileView id={last.tile} orientation="h" size={12} />
+                      <TileView id={last.tile} orientation="h" size={13} />
                       <span>{sideLabel(last.side)}</span>
                     </>
                   )
@@ -343,62 +360,75 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
         })}
       </section>
 
-      <ChainBoard chain={round.chain} />
+      <ChainBoard chain={round.chain} maxU={bigTable ? 60 : 46} />
 
-      <div className="status">
-        {status}
-        {lastAction && round.status === 'playing' && (
-          <span className="faint" style={{ width: '100%', fontSize: '0.82rem' }}>
-            Terakhir: {GAME_SEAT_NAMES[lastAction.seat]} {actionLabel(lastAction)}
-          </span>
-        )}
-      </div>
-
-      <section className="hand" aria-label="Kartu Anda">
-        {round.hands[0].length === 0 ? (
-          <span className="hand__empty">Tangan Anda kosong</span>
-        ) : (
-          round.hands[0].map((tile) => (
-            <TileView
-              key={tile}
-              id={tile}
-              orientation="v"
-              playable={myTurn && playable.has(tile)}
-              dim={myTurn && !playable.has(tile)}
-              selected={pending === tile}
-              shake={shake === tile}
-              onClick={() => onTileClick(tile)}
-            />
-          ))
-        )}
+      <section className="me">
+        <div className="status">
+          {status}
+          {lastAction && round.status === 'playing' && (
+            <span className="status__last">
+              Terakhir: {GAME_SEAT_NAMES[lastAction.seat]} {actionLabel(lastAction)}
+            </span>
+          )}
+        </div>
+        <div className="me__row">
+          <div className={`me__badge${myTurn ? ' me__badge--active' : ''}`}>
+            <span className="avatar">
+              <AvatarIcon />
+            </span>
+            <span className="me__name">Anda</span>
+          </div>
+          <div className="hand" aria-label="Kartu Anda">
+          {round.hands[0].length === 0 ? (
+            <span className="hand__empty">Tangan Anda kosong</span>
+          ) : (
+            round.hands[0].map((tile) => (
+              <TileView
+                key={tile}
+                id={tile}
+                orientation="v"
+                playable={myTurn && playable.has(tile)}
+                dim={myTurn && !playable.has(tile)}
+                selected={pending === tile}
+                shake={shake === tile}
+                onClick={() => onTileClick(tile)}
+              />
+            ))
+          )}
+          </div>
+        </div>
       </section>
 
       <footer className="actions">
-        <button type="button" className="btn btn--sm" onClick={undo} disabled={!canUndo || thinking !== null}>
-          Undo
-        </button>
-        <button type="button" className="btn btn--sm" onClick={askHint} disabled={!myTurn || myMoves.length === 0 || hintLoading}>
-          {hintLoading ? 'Menghitung…' : 'Saran AI'}
-        </button>
-        <button type="button" className="btn btn--sm" onClick={() => setShowHistory(true)}>
-          Riwayat ({view.actions.length})
-        </button>
-        <button
-          type="button"
-          className={`btn btn--sm${confirmRestart ? ' btn--danger' : ''}`}
-          onClick={() => {
-            if (!confirmRestart) {
-              setConfirmRestart(true);
-              window.setTimeout(() => setConfirmRestart(false), 3000);
-              return;
-            }
-            setConfirmRestart(false);
-            setMatchOver(null);
-            setView(newGame(view.match.targetScore));
-          }}
-        >
-          {confirmRestart ? 'Yakin? Ketuk lagi' : 'Ulangi dari awal'}
-        </button>
+        <div className="actions__group actions__group--left">
+          <button type="button" className="btn btn--sm" onClick={undo} disabled={!canUndo || thinking !== null}>
+            Undo
+          </button>
+          <button type="button" className="btn btn--sm" onClick={askHint} disabled={!myTurn || myMoves.length === 0 || hintLoading}>
+            {hintLoading ? 'Menghitung…' : 'Saran AI'}
+          </button>
+        </div>
+        <div className="actions__group actions__group--right">
+          <button type="button" className="btn btn--sm" onClick={() => setShowHistory(true)}>
+            Riwayat ({view.actions.length})
+          </button>
+          <button
+            type="button"
+            className={`btn btn--sm${confirmRestart ? ' btn--danger' : ''}`}
+            onClick={() => {
+              if (!confirmRestart) {
+                setConfirmRestart(true);
+                window.setTimeout(() => setConfirmRestart(false), 3000);
+                return;
+              }
+              setConfirmRestart(false);
+              setMatchOver(null);
+              setView(newGame(view.match.targetScore));
+            }}
+          >
+            {confirmRestart ? 'Yakin? Ketuk lagi' : 'Ulangi dari awal'}
+          </button>
+        </div>
       </footer>
 
       {round.status === 'finished' && round.result && !matchOver && (
