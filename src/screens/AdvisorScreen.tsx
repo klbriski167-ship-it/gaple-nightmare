@@ -17,8 +17,10 @@ import { runNightmareAsync, type SearchResult } from '../engine/nightmare';
 import { ALL_TILE_IDS, TILE_MASK, maskToValues, tileLabel } from '../engine/tiles';
 import { ChainBoard } from '../components/ChainBoard';
 import { RecommendationList } from '../components/RecommendationList';
+import { SoundToggle } from '../components/SoundToggle';
 import { TileView } from '../components/TileView';
 import { ADVISOR_SEAT_NAMES, percent, sideLabel } from '../lib/format';
+import { playTileSound } from '../lib/sound';
 import { KEYS, load, save } from '../lib/storage';
 
 function loadAdvisor(): AdvisorState {
@@ -54,7 +56,7 @@ interface Message {
 
 const SEAT_ROLE = ['Anda', 'Lawan', 'Partner', 'Lawan'];
 
-export function AdvisorScreen({ onExit }: { onExit: () => void }) {
+export function AdvisorScreen({ onExit, sound, onSoundChange }: { onExit: () => void; sound: boolean; onSoundChange: (on: boolean) => void }) {
   const [hist, setHist] = useState<{ current: AdvisorState; past: AdvisorState[] }>(() => ({ current: loadAdvisor(), past: [] }));
   const [mode, setMode] = useState<'hand' | 'log'>(() => (loadAdvisor().hand.length >= 7 ? 'log' : 'hand'));
   const [actor, setActor] = useState<number>(0);
@@ -132,6 +134,7 @@ export function AdvisorScreen({ onExit }: { onExit: () => void }) {
       const advice = seat === 0 && best ? { tile: best.move.tile, side: best.move.side, mean: best.mean, winRate: best.winRate, hand: [...state.hand] } : null;
       const next = advisorAddPlay(state, seat, tile, side, advice);
       commit(next);
+      playTileSound();
       if (seat !== null) {
         setActor(next.turn);
         setUnknownActor(false);
@@ -244,6 +247,7 @@ export function AdvisorScreen({ onExit }: { onExit: () => void }) {
         <div className="topbar__title">
           <span className="hide-sm">Mode </span>Advisor
         </div>
+        <SoundToggle on={sound} onChange={onSoundChange} />
         <button type="button" className="btn btn--sm" onClick={undo} disabled={hist.past.length === 0}>
           Undo
         </button>

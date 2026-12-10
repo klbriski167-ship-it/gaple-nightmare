@@ -4,6 +4,7 @@ import { GameScreen, isGameView, newGame, type GameView } from './screens/GameSc
 import { HistoryScreen } from './screens/HistoryScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulesScreen } from './screens/RulesScreen';
+import { setSoundEnabled, unlockAudio } from './lib/sound';
 import { KEYS, load, loadSettings, saveSettings, type Settings } from './lib/storage';
 
 type Screen = 'home' | 'game' | 'advisor' | 'history' | 'rules';
@@ -33,6 +34,21 @@ export function App() {
   }, [screen]);
 
   useEffect(() => {
+    setSoundEnabled(settings.sound);
+  }, [settings.sound]);
+
+  // Browser baru mengizinkan suara setelah ada sentuhan atau tombol yang ditekan.
+  useEffect(() => {
+    const unlock = (): void => unlockAudio();
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+    return () => {
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+    };
+  }, []);
+
+  useEffect(() => {
     const onReady = (): void => setOfflineReady(true);
     window.addEventListener('gaple:offline-ready', onReady);
     return () => window.removeEventListener('gaple:offline-ready', onReady);
@@ -46,15 +62,17 @@ export function App() {
     });
   };
 
+  const setSound = (on: boolean): void => updateSettings({ sound: on });
+
   const goHome = (): void => {
     setSavedGame(loadSavedGame());
     setScreen('home');
   };
 
   if (screen === 'game' && game) {
-    return <GameScreen initial={game} settings={settings} onExit={goHome} />;
+    return <GameScreen initial={game} settings={settings} onExit={goHome} onSoundChange={setSound} />;
   }
-  if (screen === 'advisor') return <AdvisorScreen onExit={goHome} />;
+  if (screen === 'advisor') return <AdvisorScreen onExit={goHome} sound={settings.sound} onSoundChange={setSound} />;
   if (screen === 'history') return <HistoryScreen onExit={goHome} />;
   if (screen === 'rules') return <RulesScreen onExit={goHome} />;
 

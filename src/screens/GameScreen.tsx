@@ -10,8 +10,10 @@ import { tileLabel } from '../engine/tiles';
 import { ChainBoard } from '../components/ChainBoard';
 import { RecommendationList } from '../components/RecommendationList';
 import { Sheet } from '../components/Sheet';
+import { SoundToggle } from '../components/SoundToggle';
 import { TileView } from '../components/TileView';
 import { GAME_SEAT_NAMES, actionLabel, sideLabel } from '../lib/format';
+import { playBlockedSound, playTileSound } from '../lib/sound';
 import { KEYS, appendHistory, remove, save, type Settings } from '../lib/storage';
 import { useMedia } from '../lib/useMedia';
 
@@ -122,9 +124,10 @@ interface GameScreenProps {
   initial: GameView;
   settings: Settings;
   onExit: () => void;
+  onSoundChange: (on: boolean) => void;
 }
 
-export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
+export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScreenProps) {
   const [view, setView] = useState<GameView>(initial);
   const [pending, setPending] = useState<number | null>(null);
   const [thinking, setThinking] = useState<number | null>(null);
@@ -151,6 +154,7 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
   const canUndo = useMemo(() => view.actions.some((a) => a.seat === 0), [view.actions]);
 
   const dispatch = useCallback((action: Action) => {
+    if (action.type === 'play') playTileSound();
     setView((v) => ({ ...v, actions: [...v.actions, action] }));
     setPending(null);
     setHint(null);
@@ -198,6 +202,7 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
     if (!myTurn || thinking !== null) return;
     const options = myMoves.filter((m) => m.tile === tile);
     if (options.length === 0) {
+      playBlockedSound();
       setShake(tile);
       window.setTimeout(() => setShake((s) => (s === tile ? null : s)), 320);
       return;
@@ -310,6 +315,7 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
           Ronde {view.match.round}
           <span className="hide-sm"> · Target {view.match.targetScore}</span>
         </div>
+        <SoundToggle on={settings.sound} onChange={onSoundChange} />
         <div className="scoreboard" aria-label={`Skor: Anda ${displayedScores[0]}, Lawan ${displayedScores[1]}`}>
           <span className="hide-sm">Anda</span>
           <b>{displayedScores[0]}</b>
@@ -426,7 +432,15 @@ export function GameScreen({ initial, settings, onExit }: GameScreenProps) {
               setView(newGame(view.match.targetScore));
             }}
           >
-            {confirmRestart ? 'Yakin? Ketuk lagi' : 'Ulangi dari awal'}
+            {confirmRestart ? (
+              <>
+                Yakin?<span className="hide-short"> Ketuk lagi</span>
+              </>
+            ) : (
+              <>
+                Ulangi<span className="hide-short"> dari awal</span>
+              </>
+            )}
           </button>
         </div>
       </footer>

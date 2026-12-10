@@ -74,9 +74,11 @@ export function clearHistory(): void {
 export interface Settings {
   targetScore: number;
   fastBots: boolean;
+  /** Efek suara kartu (dibuat dengan Web Audio, tanpa berkas audio). */
+  sound: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { targetScore: 100, fastBots: false };
+export const DEFAULT_SETTINGS: Settings = { targetScore: 100, fastBots: false, sound: true };
 
 export function loadSettings(): Settings {
   return { ...DEFAULT_SETTINGS, ...load<Partial<Settings>>(KEYS.settings, {}) };

@@ -18,6 +18,7 @@ Domino Gaple 4 pemain dengan 3 bot **AI Nightmare**, **Mode Advisor** untuk meja
 - **Mode Advisor** untuk permainan nyata: masukkan kartu Anda, catat langkah di meja, dapatkan rekomendasi kartu terbaik.
 - **Rekomendasi kartu** lengkap dengan peluang menang, perkiraan poin, dan alasannya.
 - **Undo** (di permainan dan di Advisor) serta **riwayat** langkah per ronde dan antar-ronde.
+- **Efek suara** saat kartu diletakkan di meja, dengan tombol untuk mematikan atau menyalakannya.
 - **Offline**: PWA + service worker; semua data tersimpan di perangkat.
 - **Tata letak meja**: di layar mendatar, lawan duduk di kiri, atas, dan kanan meja, dan Anda di bawah. Di layar tegak, ketiga lawan ditampilkan di atas meja.
 - **Tema meja hijau gelap dengan aksen emas**, nyaman di ponsel maupun desktop.
@@ -29,7 +30,7 @@ Persyaratan: Node.js 20.19+ (atau 22.12+) dan npm.
 ```bash
 npm install
 npm run dev        # server pengembangan (http://localhost:5173)
-npm test           # 74 pengujian engine
+npm test           # 78 pengujian engine
 npm run build      # build produksi ke dist/
 npm run preview    # sajikan dist/ (http://localhost:4173)
 npm run bench      # uji kekuatan AI lewat self-play
@@ -56,6 +57,7 @@ Aplikasi memakai `base: './'`, jadi bisa dipasang di sub-path mana pun (misalnya
 - Anda duduk di bawah dan berpartner dengan **Bot Seberang**; **Bot Kanan** dan **Bot Kiri** adalah lawan. Di layar mendatar, posisi mereka mengelilingi meja; di layar tegak, ketiganya tampil di atas meja.
 - Kartu yang bisa dimainkan berkilau. Ketuk kartu, lalu pilih sisi kiri atau kanan bila kedua ujung cocok.
 - **Undo** mundur ke sebelum langkah terakhir Anda. **Saran AI** menampilkan rekomendasi langkah. **Riwayat** menampilkan log ronde ini. **Ulangi dari awal** memulai ronde baru.
+- Tombol bergambar pengeras suara di bilah atas mematikan atau menyalakan bunyi kartu. Pengaturannya tersimpan.
 - Permainan disimpan otomatis. Dari menu utama, pilih **Lanjutkan Permainan** untuk melanjutkannya.
 - Target skor 50, 100, atau 200.
 
@@ -140,7 +142,7 @@ src/
     bots.ts        bot acak, heuristik, dan Nightmare
   components/    TileView, ChainBoard, RecommendationList, Sheet
   screens/       Home, Game, Advisor, History, Rules
-  lib/           format, storage, layout
+  lib/           format, storage, layout, sound, useMedia
 tests/           pengujian vitest
 scripts/         selfplay.ts (benchmark), make_icons.py (ikon PWA)
 docs/            tangkapan layar
@@ -148,6 +150,6 @@ docs/            tangkapan layar
 
 ## Pengujian
 
-`npm test` menjalankan 74 pengujian: kartu, meja, skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), dan Mode Advisor.
+`npm test` menjalankan 78 pengujian: kartu, meja, skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), Mode Advisor, dan efek suara.
 
 Ikon PWA di `public/icons/` dibuat oleh `scripts/make_icons.py` (butuh Pillow) dan tidak perlu dijalankan ulang kecuali ikonnya ingin diubah.

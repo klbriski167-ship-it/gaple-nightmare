@@ -161,6 +161,16 @@ p {
   width: 100%;
 }
 
+.btn--icon {
+  padding: 0.35rem 0.6rem;
+}
+
+.btn--icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 .chip {
   min-height: 36px;
   padding: 0.3rem 0.85rem;
@@ -1175,10 +1185,24 @@ p {
   }
 }
 
-/* Ponsel lanskap: ruang sempit, judul dikurangi bila tidak muat. */
-@media (orientation: landscape) and (max-width: 640px) {
+/* Ponsel lanskap: ruang sempit, judul dan label panjang disembunyikan. */
+@media (orientation: landscape) and (max-width: 760px) {
   .topbar__title {
     display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .hide-short {
+    display: none;
+  }
+}
+
+/* Judul Advisor diperkecil pada layar sempit agar tidak terpotong. */
+@media (max-width: 480px) {
+  .advisor .topbar__title {
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
   }
 }
 
