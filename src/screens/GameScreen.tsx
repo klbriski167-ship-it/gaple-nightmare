@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { beliefFromRound } from '../engine/belief';
+import { placeTile, sideChoices } from '../engine/board';
 import { chooseMoveAsync } from '../engine/bots';
 import { completeRound, createMatch, startRound, type MatchState } from '../engine/match';
 import { runNightmareAsync, type SearchResult } from '../engine/nightmare';
@@ -183,7 +184,7 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
 
   const onTileClick = (tile: number): void => {
     if (!myTurn || thinking !== null) return;
-    const options = myMoves.filter((m) => m.tile === tile);
+    const options = sideChoices(round, tile);
     if (options.length === 0) {
       playBlockedSound();
       setShake(tile);
@@ -191,7 +192,7 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
       return;
     }
     if (options.length === 1) {
-      dispatch({ type: 'play', seat: 0, tile, side: options[0].side });
+      dispatch({ type: 'play', seat: 0, tile, side: options[0] });
     } else {
       setPending(tile);
     }
@@ -248,7 +249,7 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
     return view.match.scores;
   }, [view.match, round, view.seed]);
 
-  const pendingSides = pending !== null ? myMoves.filter((m) => m.tile === pending) : [];
+  const pendingSides = pending !== null ? sideChoices(round, pending) : [];
 
   let status: React.ReactNode;
   if (round.status === 'finished') {
@@ -257,13 +258,17 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
     status = (
       <div className="side-choice">
         <span>
-          Mainkan <strong>{tileLabel(pending)}</strong> di:
+          Mainkan <strong>{tileLabel(pending)}</strong>. Ujung meja jadi:
         </span>
-        {pendingSides.map((m) => (
-          <button key={m.side} type="button" className="btn btn--primary btn--sm" onClick={() => dispatch({ type: 'play', seat: 0, tile: m.tile, side: m.side })}>
-            {m.side === 'left' ? `◀ Kiri · ${round.leftEnd}` : `Kanan · ${round.rightEnd} ▶`}
-          </button>
-        ))}
+        {pendingSides.map((side) => {
+          const after = placeTile(round, pending, side);
+          const ends = `${after.leftEnd} | ${after.rightEnd}`;
+          return (
+            <button key={side} type="button" className="btn btn--primary btn--sm" onClick={() => dispatch({ type: 'play', seat: 0, tile: pending, side })}>
+              {side === 'left' ? `◀ Kiri · ${ends}` : `${ends} · Kanan ▶`}
+            </button>
+          );
+        })}
         <button type="button" className="btn btn--sm" onClick={() => setPending(null)}>
           Batal
         </button>

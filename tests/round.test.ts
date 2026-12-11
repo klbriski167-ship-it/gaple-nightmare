@@ -104,6 +104,21 @@ describe('sistem giliran dan langkah legal', () => {
     expect(isLegalMove(round, 2, { tile: T(2, 3), side: 'left' })).toBe(false);
   });
 
+  it('ujung sama: pemain boleh memasang di sisi kanan', () => {
+    const rules = { firstStarter: 'double-six' as const, forceDoubleSixOpening: true, blockedScore: 'difference' as const, gapleBonus: true };
+    let round = createRound({ hands: [[T(6, 6), T(0, 1)], [T(1, 6)], [T(2, 3)], [T(4, 5)]], starter: 0, rules, forcedOpening: T(6, 6) });
+    round = applyAction(round, { type: 'play', seat: 0, tile: T(6, 6), side: 'start' }); // ujung 6 | 6
+    expect(legalMoves(round, 1)).toEqual([{ tile: T(1, 6), side: 'left' }]);
+    expect(isLegalMove(round, 1, { tile: T(1, 6), side: 'right' })).toBe(true);
+    const right = applyAction(round, { type: 'play', seat: 1, tile: T(1, 6), side: 'right' });
+    expect(right.leftEnd).toBe(6);
+    expect(right.rightEnd).toBe(1);
+    expect(right.chain[1]).toEqual({ id: T(1, 6), left: 6, right: 1 });
+    expect(right.hands[1]).toEqual([]);
+    // kartu yang tidak cocok tetap ditolak di sisi mana pun
+    expect(isLegalMove(round, 1, { tile: T(6, 6), side: 'right' })).toBe(false);
+  });
+
   it('menolak aksi tidak sah', () => {
     const round = createRound(scripted().setup);
     expect(() => applyAction(round, { type: 'play', seat: 1, tile: T(1, 2), side: 'start' })).toThrow(/giliran/);

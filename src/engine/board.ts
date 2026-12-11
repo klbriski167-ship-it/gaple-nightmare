@@ -47,8 +47,22 @@ export function sidesFor(board: Board, tile: number): MoveSide[] {
   return out;
 }
 
+/**
+ * Sisi yang boleh dipilih pemain untuk `tile`.
+ * Sama dengan `sidesFor`, kecuali bila kedua ujung meja sama nilainya: kedua sisi tetap sah
+ * (memasang di kiri atau kanan menghasilkan himpunan ujung yang sama), sehingga pemain
+ * bebas memilih sisi.
+ */
+export function sideChoices(board: Board, tile: number): MoveSide[] {
+  const sides = sidesFor(board, tile);
+  if (sides.length === 1 && sides[0] === 'left' && board.leftEnd !== null && board.leftEnd === board.rightEnd) {
+    return ['left', 'right'];
+  }
+  return sides;
+}
+
 export function canPlace(board: Board, tile: number, side: MoveSide): boolean {
-  return sidesFor(board, tile).includes(side);
+  return sideChoices(board, tile).includes(side);
 }
 
 /** Pasang kartu ke meja; melempar Error bila langkah tidak sah. Mengembalikan papan baru. */

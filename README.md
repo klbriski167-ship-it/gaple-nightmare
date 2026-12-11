@@ -32,7 +32,7 @@ Persyaratan: Node.js 20.19+ (atau 22.12+) dan npm.
 ```bash
 npm install
 npm run dev        # server pengembangan (http://localhost:5173)
-npm test           # 79 pengujian engine
+npm test           # 82 pengujian engine
 npm run build      # build produksi ke dist/
 npm run preview    # sajikan dist/ (http://localhost:4173)
 npm run bench      # uji kekuatan AI lewat self-play
@@ -57,7 +57,7 @@ Aplikasi memakai `base: './'`, jadi bisa dipasang di sub-path mana pun (misalnya
 ### Melawan bot
 
 - **Aku** duduk di bawah dan berpartner dengan **Bot 2** (di atas). **Bot 1** (kanan) dan **Bot 3** (kiri) adalah lawan. Di layar mendatar, posisi mereka mengelilingi meja; di layar tegak, ketiganya tampil di atas meja.
-- Kartu yang bisa dimainkan berkilau. Ketuk kartu, lalu pilih sisi kiri atau kanan bila kedua ujung cocok.
+- Kartu yang bisa dimainkan berkilau. Ketuk kartu, lalu pilih sisi kiri atau kanan bila kedua ujung cocok. Bila kedua ujung meja sama nilainya, Anda tetap boleh memilih sisi kiri atau kanan.
 - **Undo** mundur ke sebelum langkah terakhir Anda. **Saran AI** menampilkan rekomendasi langkah. **Riwayat** menampilkan langkah ronde ini secara terperinci: siapa memasang kartu apa di ujung mana dan siapa yang pass. Di menu utama, **Riwayat** menampilkan ronde yang sudah selesai beserta seluruh langkahnya.
 
 <img src="docs/screenshots/history-mobile.png" alt="Riwayat permainan terperinci" width="260"> **Ulangi dari awal** memulai ronde baru.
@@ -84,7 +84,7 @@ Mode Advisor tidak pernah meminta kartu lawan. AI menebak kartu lawan dari jumla
 
 - 28 kartu dikocok, 7 kartu untuk masing-masing pemain, tidak ada kartu tersisa.
 - Ronde pertama dibuka oleh pemilik 6-6; ronde berikutnya oleh pemenang ronde sebelumnya.
-- **Domino Rantai**: keping domino hanya boleh dipasang di ujung kiri atau kanan meja, tidak boleh disisipkan di tengah.
+- **Domino Rantai**: keping domino hanya boleh dipasang di ujung kiri atau kanan meja, tidak boleh disisipkan di tengah. Kartu yang cocok dengan kedua ujung memberi pilihan sisi, termasuk saat kedua ujung sama nilainya.
 - Setiap giliran, pemain memasang satu kartu yang cocok dengan salah satu ujung meja.
 - Pass hanya sah jika tidak ada kartu yang cocok. Pass memberi informasi: pemain itu tidak punya kartu dengan nilai ujung meja saat itu.
 - Ronde berakhir saat seorang pemain habis kartu (**domino**) atau setelah 4 pass berturut-turut (**meja macet**).
@@ -155,6 +155,6 @@ docs/            tangkapan layar
 
 ## Pengujian
 
-`npm test` menjalankan 79 pengujian: kartu, meja (termasuk aturan Domino Rantai), skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), Mode Advisor, dan efek suara.
+`npm test` menjalankan 82 pengujian: kartu, meja (termasuk aturan Domino Rantai), skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), Mode Advisor, dan efek suara.
 
 Ikon PWA di `public/icons/` dibuat oleh `scripts/make_icons.py` (butuh Pillow) dan tidak perlu dijalankan ulang kecuali ikonnya ingin diubah.

@@ -6,7 +6,7 @@
 
 import { ALL_TILE_IDS, TILE_PIPS, doubleOf } from './tiles';
 import { shuffle, type Rng } from './rng';
-import { emptyBoard, placeTile, sidesFor, type Board, type Move, type MoveSide } from './board';
+import { emptyBoard, placeTile, sideChoices, sidesFor, type Board, type Move, type MoveSide } from './board';
 import { DEFAULT_RULES, scoreOutcome, type RuleOptions, type ScoreOutcome } from './scoring';
 
 export const SEATS = 4;
@@ -118,8 +118,17 @@ export function playableTiles(state: RoundState, seat: number): number[] {
   return [...seen];
 }
 
+/** Sah jika `move` bisa dimainkan `seat` sekarang, termasuk sisi kanan saat kedua ujung sama. */
 export function isLegalMove(state: RoundState, seat: number, move: Move): boolean {
-  return legalMoves(state, seat).some((m) => m.tile === move.tile && m.side === move.side);
+  if (state.status !== 'playing' || state.turn !== seat) return false;
+  const hand = state.hands[seat];
+  if (!hand.includes(move.tile)) return false;
+  if (state.leftEnd === null) {
+    if (move.side !== 'start') return false;
+    // Pembuka wajib (6-6) harus dimainkan bila ada di tangan.
+    return state.forcedOpening === null || !hand.includes(state.forcedOpening) || move.tile === state.forcedOpening;
+  }
+  return sideChoices(state, move.tile).includes(move.side);
 }
 
 export function hasLegalMove(state: RoundState, seat: number): boolean {

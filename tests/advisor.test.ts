@@ -71,6 +71,20 @@ describe('mode advisor: pencatatan manual', () => {
     expect(advisorTable(both).rightEnd).toBe(0);
   });
 
+  it('ujung sama: kedua sisi boleh dipilih saat mencatat langkah', () => {
+    const s = advisorAddPlay(midGame(), 2, T(3, 0), 'left'); // ujung 0 | 0
+    expect(advisorTable(s).leftEnd).toBe(0);
+    expect(advisorTable(s).rightEnd).toBe(0);
+    expect(advisorPlaySides(s, T(0, 5))).toEqual(['left', 'right']);
+    expect(() => advisorAddPlay(s, 3, T(0, 5))).toThrow(/pilih sisinya/);
+    const right = advisorAddPlay(s, 3, T(0, 5), 'right');
+    expect(advisorTable(right).leftEnd).toBe(0);
+    expect(advisorTable(right).rightEnd).toBe(5);
+    const left = advisorAddPlay(s, 3, T(0, 5), 'left');
+    expect(advisorTable(left).leftEnd).toBe(5);
+    expect(advisorTable(left).rightEnd).toBe(0);
+  });
+
   it('pass oleh pemain hanya sah bila ia tidak bisa main', () => {
     const s = midGame();
     expect(advisorPlaySides(s, T(0, 0))).toEqual(['right']);

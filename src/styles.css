@@ -1239,6 +1239,7 @@ p {
   /* Tombol aksi di dua sudut bawah. */
   .actions__group {
     position: absolute;
+    z-index: 2;
     bottom: calc(var(--frame) + 0.3rem);
     display: flex;
     flex-direction: column;

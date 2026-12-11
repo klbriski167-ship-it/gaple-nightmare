@@ -10,7 +10,7 @@
  * Semua fungsi bersifat murni: undo cukup dengan membuang entri terakhir.
  */
 
-import { sidesFor, type Board, type MoveSide } from './board';
+import { sideChoices, sidesFor, type Board, type MoveSide } from './board';
 import type { BeliefState } from './belief';
 import { emptyBoard, placeTile } from './board';
 import { forbidMasks, type PassRecord } from './round';
@@ -114,7 +114,7 @@ export function advisorAllSizes(state: AdvisorState): number[] {
 export function advisorPlaySides(state: AdvisorState, tile: number): MoveSide[] {
   const table = advisorTable(state);
   if (table.played.includes(tile)) return [];
-  return sidesFor(table, tile);
+  return sideChoices(table, tile);
 }
 
 /** Catat satu kartu dimainkan. Melempar Error bila tidak sah. */
@@ -128,7 +128,7 @@ export function advisorAddPlay(
   const table = advisorTable(state);
   if (table.passStreak >= 4) throw new Error('Meja sudah macet (4 pass berturut-turut). Undo dulu.');
   if (table.played.includes(tile)) throw new Error(`Kartu ${tileLabel(tile)} sudah ada di meja.`);
-  const sides = sidesFor(table, tile);
+  const sides = sideChoices(table, tile);
   if (sides.length === 0) {
     const ends = table.leftEnd === null ? 'meja kosong' : `ujung ${table.leftEnd} dan ${table.rightEnd}`;
     throw new Error(`Kartu ${tileLabel(tile)} tidak cocok dengan ${ends}.`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canPlace, emptyBoard, endsMask, placeTile, sidesFor } from '../src/engine/board';
+import { canPlace, emptyBoard, endsMask, placeTile, sideChoices, sidesFor } from '../src/engine/board';
 import { tileId } from '../src/engine/tiles';
 
 const T = tileId;
@@ -67,6 +67,23 @@ describe('papan / rantai kartu', () => {
     board = placeTile(board, T(0, 2), 'left');
     expect(board.chain).toHaveLength(before.length + 2);
     expect(board.chain.slice(1, before.length + 1)).toEqual(before);
+  });
+
+  it('ujung sama: pemain boleh memilih kiri atau kanan', () => {
+    const board = placeTile(emptyBoard(), T(4, 4), 'start'); // ujung 4 | 4
+    expect(sidesFor(board, T(4, 6))).toEqual(['left']); // sisi kanonik untuk mesin
+    expect(sideChoices(board, T(4, 6))).toEqual(['left', 'right']); // pilihan pemain
+    expect(canPlace(board, T(4, 6), 'right')).toBe(true);
+    expect(sideChoices(board, T(1, 6))).toEqual([]);
+
+    const left = placeTile(board, T(4, 6), 'left');
+    const right = placeTile(board, T(4, 6), 'right');
+    expect(left.leftEnd).toBe(6);
+    expect(left.rightEnd).toBe(4);
+    expect(right.leftEnd).toBe(4);
+    expect(right.rightEnd).toBe(6);
+    expect(right.chain.map((c) => c.id)).toEqual([T(4, 4), T(4, 6)]);
+    expect(left.chain.map((c) => c.id)).toEqual([T(4, 6), T(4, 4)]);
   });
 
   it('ujung yang sama hanya menawarkan satu sisi', () => {

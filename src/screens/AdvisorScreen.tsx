@@ -12,7 +12,7 @@ import {
   type AdvisorState,
 } from '../engine/advisor';
 import { checkBelief, unseenTiles } from '../engine/belief';
-import type { MoveSide } from '../engine/board';
+import { placeTile, type MoveSide } from '../engine/board';
 import { runNightmareAsync, type SearchResult } from '../engine/nightmare';
 import { ALL_TILE_IDS, TILE_MASK, maskToValues, tileLabel } from '../engine/tiles';
 import { ChainBoard } from '../components/ChainBoard';
@@ -334,13 +334,17 @@ export function AdvisorScreen({ onExit, sound, onSoundChange }: { onExit: () => 
               {pending && (
                 <div className="side-choice" style={{ marginBottom: '0.6rem' }}>
                   <span>
-                    <strong>{tileLabel(pending.tile)}</strong> bisa di dua sisi:
+                    <strong>{tileLabel(pending.tile)}</strong> bisa di dua sisi. Ujung meja jadi:
                   </span>
-                  {pending.sides.map((side) => (
-                    <button key={side} type="button" className="btn btn--primary btn--sm" onClick={() => doPlay(effectiveActor, pending.tile, side)}>
-                      {side === 'left' ? `◀ Kiri · ${table.leftEnd}` : `Kanan · ${table.rightEnd} ▶`}
-                    </button>
-                  ))}
+                  {pending.sides.map((side) => {
+                    const after = placeTile(table, pending.tile, side);
+                    const ends = `${after.leftEnd} | ${after.rightEnd}`;
+                    return (
+                      <button key={side} type="button" className="btn btn--primary btn--sm" onClick={() => doPlay(effectiveActor, pending.tile, side)}>
+                        {side === 'left' ? `◀ Kiri · ${ends}` : `${ends} · Kanan ▶`}
+                      </button>
+                    );
+                  })}
                   <button type="button" className="btn btn--sm" onClick={() => setPending(null)}>
                     Batal
                   </button>
