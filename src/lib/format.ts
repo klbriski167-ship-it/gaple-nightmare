@@ -4,7 +4,7 @@ import type { MoveSide } from '../engine/board';
 import type { Action } from '../engine/round';
 import { tileLabel } from '../engine/tiles';
 
-export const GAME_SEAT_NAMES = ['Anda', 'Bot Kanan', 'Bot Seberang', 'Bot Kiri'] as const;
+export const GAME_SEAT_NAMES = ['Aku', 'Bot 1', 'Bot 2', 'Bot 3'] as const;
 export const ADVISOR_SEAT_NAMES = ['Saya', 'Kanan', 'Seberang', 'Kiri'] as const;
 
 export function sideLabel(side: MoveSide): string {

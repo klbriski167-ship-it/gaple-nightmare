@@ -8,6 +8,7 @@ import { legalMoves, replayRound, type Action, type RoundSetup } from '../engine
 import type { ScoreOutcome } from '../engine/scoring';
 import { tileLabel } from '../engine/tiles';
 import { ChainBoard } from '../components/ChainBoard';
+import { MoveLog } from '../components/MoveLog';
 import { RecommendationList } from '../components/RecommendationList';
 import { Sheet } from '../components/Sheet';
 import { SoundToggle } from '../components/SoundToggle';
@@ -53,7 +54,7 @@ function AvatarIcon() {
 }
 
 function ResultTable({ result }: { result: ScoreOutcome }) {
-  const teamName = (team: number): string => (team === 0 ? 'Tim Anda' : 'Tim Lawan');
+  const teamName = (team: number): string => (team === 0 ? 'Tim Aku' : 'Tim Lawan');
   return (
     <>
       <div className="result-banner">
@@ -92,31 +93,13 @@ function ResultTable({ result }: { result: ScoreOutcome }) {
                 {GAME_SEAT_NAMES[seat]}
                 {result.winnerSeat === seat ? ' ★' : ''}
               </td>
-              <td>{seat % 2 === 0 ? 'Anda' : 'Lawan'}</td>
+              <td>{seat % 2 === 0 ? 'Aku' : 'Lawan'}</td>
               <td>{pips}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </>
-  );
-}
-
-function MoveLog({ actions }: { actions: readonly Action[] }) {
-  if (actions.length === 0) return <p className="faint">Belum ada langkah.</p>;
-  return (
-    <ol className="log">
-      {actions.map((a, i) => (
-        <li key={i} className={`log__item${a.type === 'pass' ? ' log__item--pass' : ''}`}>
-          <span className="log__num">{i + 1}</span>
-          <span>
-            <span className="log__who">{GAME_SEAT_NAMES[a.seat]}</span>{' '}
-            <span className="log__what">{actionLabel(a)}</span>
-          </span>
-          <span />
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -294,11 +277,11 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
       </span>
     );
   } else if (myTurn && myMoves.length === 0) {
-    status = <span>Tidak ada kartu yang cocok dengan meja — Anda PASS</span>;
+    status = <span>Tidak ada kartu yang cocok dengan meja — Aku PASS</span>;
   } else if (myTurn) {
     status = (
       <span>
-        <strong>Giliran Anda</strong> — {round.forcedOpening !== null ? `buka dengan ${tileLabel(round.forcedOpening)}` : 'pilih kartu yang berkilau'}
+        <strong>Giliran Aku</strong> — {round.forcedOpening !== null ? `buka dengan ${tileLabel(round.forcedOpening)}` : 'pilih kartu, pasang di ujung kiri atau kanan'}
       </span>
     );
   } else {
@@ -316,12 +299,19 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
           <span className="hide-sm"> · Target {view.match.targetScore}</span>
         </div>
         <SoundToggle on={settings.sound} onChange={onSoundChange} />
-        <div className="scoreboard" aria-label={`Skor: Anda ${displayedScores[0]}, Lawan ${displayedScores[1]}`}>
-          <span className="hide-sm">Anda</span>
-          <b>{displayedScores[0]}</b>
-          <span className="vs">–</span>
-          <b>{displayedScores[1]}</b>
-          <span className="hide-sm">Lawan</span>
+        <div className="scoreboard" aria-label={`Skor: tim Aku ${displayedScores[0]}, tim lawan ${displayedScores[1]}`}>
+          <span className="scoreboard__pill">
+            <b>{displayedScores[0]}</b>
+            <span className="vs">–</span>
+            <b>{displayedScores[1]}</b>
+          </span>
+          <div className="scoreboard__grid">
+            {[2, 1, 0, 3].map((seat) => (
+              <span key={seat} className={`scoreboard__cell${seat % 2 === 0 ? ' scoreboard__cell--team' : ''}`}>
+                {GAME_SEAT_NAMES[seat]}: <b>{displayedScores[seat % 2]}</b>
+              </span>
+            ))}
+          </div>
         </div>
       </header>
 
@@ -337,7 +327,10 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
                 </span>
                 {thinking === seat && <span className="badge badge--think">pikir</span>}
                 <span className="seat__id">
-                  <span className="seat__name">{GAME_SEAT_NAMES[seat]}</span>
+                  <span className="seat__name">
+                    {GAME_SEAT_NAMES[seat]}
+                    <span className="seat__count">{round.hands[seat].length}</span>
+                  </span>
                   <span className="seat__role">{seat === 2 ? 'Partner' : 'Lawan'}</span>
                 </span>
               </div>
@@ -382,11 +375,14 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
             <span className="avatar">
               <AvatarIcon />
             </span>
-            <span className="me__name">Anda</span>
+            <span className="me__name">
+              Aku
+              <span className="me__count">{round.hands[0].length}</span>
+            </span>
           </div>
-          <div className="hand" aria-label="Kartu Anda">
+          <div className="hand" aria-label="Kartu Aku">
           {round.hands[0].length === 0 ? (
-            <span className="hand__empty">Tangan Anda kosong</span>
+            <span className="hand__empty">Tangan Aku kosong</span>
           ) : (
             round.hands[0].map((tile) => (
               <TileView
@@ -513,34 +509,21 @@ export function GameScreen({ initial, settings, onExit, onSoundChange }: GameScr
               <span>Ronde {view.match.round} (berjalan)</span>
               <small>{view.actions.length} langkah</small>
             </div>
-            <MoveLog actions={view.actions} />
+            <MoveLog actions={view.actions} names={GAME_SEAT_NAMES} scroll />
           </div>
-          {view.match.history.length > 0 && (
-            <div>
+          {[...view.match.history].reverse().map((h) => (
+            <div key={h.round}>
               <div className="panel__title">
-                <span>Ronde sebelumnya</span>
-                <small>{view.match.history.length} ronde</small>
+                <span>
+                  Ronde {h.round} · {h.result.winnerTeam === null ? 'Seri' : h.result.winnerTeam === 0 ? 'Tim Aku menang' : 'Tim Lawan menang'}
+                </span>
+                <small>
+                  skor {h.scoresAfter[0]}–{h.scoresAfter[1]}
+                </small>
               </div>
-              <ol className="log">
-                {[...view.match.history].reverse().map((h) => (
-                  <li key={h.round} className="log__item">
-                    <span className="log__num">{h.round}</span>
-                    <span>
-                      <span className="log__who">
-                        {h.result.winnerTeam === null ? 'Seri' : h.result.winnerTeam === 0 ? 'Tim Anda' : 'Tim Lawan'}
-                      </span>{' '}
-                      <span className="log__what">
-                        {h.result.reason === 'domino' ? (h.result.gaple ? 'gaple' : 'domino') : 'macet'} · +{h.result.points}
-                      </span>
-                    </span>
-                    <span className="log__advice">
-                      {h.scoresAfter[0]}–{h.scoresAfter[1]}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <MoveLog actions={h.actions} names={GAME_SEAT_NAMES} scroll />
             </div>
-          )}
+          ))}
         </Sheet>
       )}
     </div>

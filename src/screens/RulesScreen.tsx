@@ -15,7 +15,7 @@ export function RulesScreen({ onExit }: { onExit: () => void }) {
             <strong>28 kartu</strong> (0-0 s.d. 6-6) dikocok lalu dibagi <strong>7 kartu</strong> untuk masing-masing dari 4 pemain. Tidak ada kartu tersisa di tengah.
           </li>
           <li>
-            Pemain duduk melingkar: <strong>Anda</strong> (bawah), <strong>Bot Kanan</strong>, <strong>Bot Seberang</strong> (partner), <strong>Bot Kiri</strong>. Giliran berjalan berurutan ke kanan. Tim: Anda + Bot Seberang melawan Bot Kanan + Bot Kiri.
+            Pemain duduk melingkar: <strong>Aku</strong> (bawah), <strong>Bot 1</strong> (kanan), <strong>Bot 2</strong> (seberang, partner), <strong>Bot 3</strong> (kiri). Giliran berjalan berurutan ke kanan. Tim: Aku + Bot 2 melawan Bot 1 + Bot 3.
           </li>
           <li>
             Ronde pertama dibuka oleh pemilik <strong>6-6</strong> dan kartu itu wajib dimainkan. Ronde berikutnya dibuka oleh pemenang ronde sebelumnya (bebas kartu apa pun).
@@ -28,6 +28,21 @@ export function RulesScreen({ onExit }: { onExit: () => void }) {
           </li>
           <li>
             Ronde berakhir bila seorang pemain <strong>habis tangan (domino)</strong> atau meja <strong>macet</strong> (empat pass berturut-turut).
+          </li>
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2>Domino Rantai</h2>
+        <ul>
+          <li>
+            Keping domino hanya boleh dipasang di <strong>ujung kiri atau kanan</strong> meja.
+          </li>
+          <li>
+            <strong>Tidak boleh disisipkan di tengah</strong> rantai kartu yang sudah ada.
+          </li>
+          <li>
+            Kartu yang cocok dengan kedua ujung memberi dua pilihan sisi. Kalau kedua ujung sama nilainya, kartu cukup dipasang di satu sisi.
           </li>
         </ul>
       </section>

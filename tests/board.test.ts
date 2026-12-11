@@ -47,6 +47,28 @@ describe('papan / rantai kartu', () => {
     expect(sidesFor(emptyBoard(), T(0, 1))).toEqual(['start']);
   });
 
+  it('domino rantai: kartu hanya boleh di ujung, tidak bisa disisipkan di tengah', () => {
+    let board = placeTile(emptyBoard(), T(3, 5), 'start');
+    board = placeTile(board, T(5, 1), 'right');
+    board = placeTile(board, T(0, 3), 'left');
+    const before = board.chain.map((c) => ({ ...c }));
+
+    // 3-4 cocok dengan kartu di tengah (0-3 dan 3-5), tetapi tidak dengan ujung meja (0 dan 1).
+    expect(sidesFor(board, T(3, 4))).toEqual([]);
+    expect(canPlace(board, T(3, 4), 'left')).toBe(false);
+    expect(canPlace(board, T(3, 4), 'right')).toBe(false);
+    expect(() => placeTile(board, T(3, 4), 'left')).toThrow();
+    expect(() => placeTile(board, T(3, 4), 'right')).toThrow();
+
+    // Kartu baru hanya menambah rantai di ujung; urutan kartu lama tidak berubah.
+    board = placeTile(board, T(1, 6), 'right');
+    expect(board.chain).toHaveLength(before.length + 1);
+    expect(board.chain.slice(0, before.length)).toEqual(before);
+    board = placeTile(board, T(0, 2), 'left');
+    expect(board.chain).toHaveLength(before.length + 2);
+    expect(board.chain.slice(1, before.length + 1)).toEqual(before);
+  });
+
   it('ujung yang sama hanya menawarkan satu sisi', () => {
     let board = placeTile(emptyBoard(), T(3, 3), 'start');
     board = placeTile(board, T(3, 4), 'left');

@@ -629,6 +629,11 @@ p {
 .scoreboard {
   display: flex;
   align-items: center;
+}
+
+.scoreboard__pill {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
@@ -638,13 +643,41 @@ p {
   white-space: nowrap;
 }
 
-.scoreboard b {
+.scoreboard__pill b {
   font-size: 1.05rem;
   color: var(--gold-200);
 }
 
-.scoreboard .vs {
+.scoreboard__pill .vs {
   color: var(--text-faint);
+}
+
+.scoreboard__grid {
+  display: none;
+  grid-template-columns: auto auto;
+  gap: 0.1rem 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: linear-gradient(180deg, rgba(36, 21, 9, 0.92), rgba(15, 9, 4, 0.94));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.scoreboard__cell b {
+  margin-left: 0.15rem;
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+.scoreboard__cell--team {
+  color: var(--gold-300);
+}
+
+.scoreboard__cell--team b {
+  color: var(--gold-200);
 }
 
 @media (max-width: 899px) {
@@ -658,7 +691,7 @@ p {
     letter-spacing: 0.08em;
   }
 
-  .scoreboard {
+  .scoreboard__pill {
     padding: 0.3rem 0.6rem;
   }
 }
@@ -666,6 +699,8 @@ p {
 /* ---------- Layar permainan ---------- */
 
 .game {
+  --frame: 10px;
+  position: relative;
   flex: 1;
   min-height: 0;
   height: 100vh;
@@ -673,10 +708,48 @@ p {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 0 0.75rem 0.75rem;
+  padding: calc(var(--frame) + 0.3rem) calc(var(--frame) + 0.45rem) calc(var(--frame) + 0.4rem);
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
+}
+
+/* Bingkai kayu di sekeliling meja (tanpa aset gambar). */
+.game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border: var(--frame) solid #6b3f1b;
+  border-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px, rgba(0, 0, 0, 0.1) 9px 10px, transparent 10px 17px),
+    linear-gradient(180deg, #8f5a2b 0%, #6b3f1b 50%, #45270f 100%) 1;
+}
+
+/* Garis emas di tepi dalam bingkai. */
+.game::after {
+  content: '';
+  position: absolute;
+  inset: var(--frame);
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 26px rgba(0, 0, 0, 0.35);
+}
+
+.game > .topbar,
+.game > .seats,
+.game > .table,
+.game > .me,
+.game > .actions {
+  z-index: 1;
+}
+
+.game > .topbar {
+  padding: 0.3rem 0;
 }
 
 .hide-sm {
@@ -692,26 +765,31 @@ p {
 
 .seat {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.5rem 0.3rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(212, 175, 55, 0.18);
-  background: rgba(3, 17, 11, 0.5);
+  padding: 0.45rem 0.3rem;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: linear-gradient(180deg, rgba(36, 21, 9, 0.92), rgba(15, 9, 4, 0.94));
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5);
   min-width: 0;
   text-align: center;
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+    box-shadow 0.2s ease;
 }
 
 .seat--active {
-  border-color: var(--gold-400);
-  background: rgba(212, 175, 55, 0.12);
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.22);
+  border-color: var(--gold-300);
+  box-shadow:
+    0 0 0 1px var(--gold-400),
+    0 0 16px rgba(212, 175, 55, 0.35),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
 .seat__badge {
@@ -787,6 +865,23 @@ p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.seat__count,
+.me__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3em;
+  height: 1.3em;
+  margin-left: 0.35em;
+  padding: 0 0.25em;
+  border-radius: 999px;
+  border: 1px solid var(--gold-600);
+  background: #140d06;
+  color: var(--gold-200);
+  font-size: 0.7rem;
+  font-weight: 800;
+  vertical-align: 0.08em;
 }
 
 .seat__role {
@@ -962,7 +1057,7 @@ p {
 /* Lanskap: pemain mengelilingi meja — kiri, atas, kanan; Anda di bawah. */
 @media (orientation: landscape) {
   .game {
-    position: relative;
+    --frame: 12px;
     max-width: none;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -972,17 +1067,14 @@ p {
       'left table right'
       'me me me';
     gap: 0.35rem 0.6rem;
-    padding: 0.45rem 0.7rem 0.55rem;
-    box-shadow:
-      inset 0 0 0 1px rgba(212, 175, 55, 0.2),
-      inset 0 0 90px rgba(0, 0, 0, 0.45);
+    padding: calc(var(--frame) + 0.2rem) calc(var(--frame) + 0.5rem) calc(var(--frame) + 0.3rem);
   }
 
   .game > .topbar {
     position: absolute;
-    top: 0.45rem;
-    left: 0.6rem;
-    right: 0.6rem;
+    top: calc(var(--frame) + 0.3rem);
+    left: calc(var(--frame) + 0.45rem);
+    right: calc(var(--frame) + 0.45rem);
     z-index: 3;
     padding: 0;
     pointer-events: none;
@@ -1002,31 +1094,25 @@ p {
     display: contents;
   }
 
-  .seat {
-    padding: 0;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .seat--active {
-    background: transparent;
-  }
-
+  /* Panel pemain menempel pada bingkai kayu. */
   .seat--top {
     grid-area: top;
     justify-self: center;
     align-self: start;
+    margin-top: calc(var(--frame) * -0.45);
+    padding: 0.3rem 0.7rem;
   }
 
   .seat--left {
     grid-area: left;
     align-self: center;
+    margin-left: calc(var(--frame) * -0.45);
   }
 
   .seat--right {
     grid-area: right;
     align-self: center;
+    margin-right: calc(var(--frame) * -0.45);
   }
 
   /* Kiri & kanan: kartu tertutup tersusun tegak ke bawah. */
@@ -1100,6 +1186,7 @@ p {
     flex-direction: column;
     align-items: center;
     gap: 0.15rem;
+    margin-bottom: calc(var(--frame) * -0.4);
   }
 
   .status {
@@ -1124,6 +1211,13 @@ p {
   .me__badge {
     flex-direction: column;
     gap: 0.2rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: linear-gradient(180deg, rgba(36, 21, 9, 0.92), rgba(15, 9, 4, 0.94));
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5);
   }
 
   .me__badge .avatar {
@@ -1145,25 +1239,40 @@ p {
   /* Tombol aksi di dua sudut bawah. */
   .actions__group {
     position: absolute;
-    bottom: 0.55rem;
+    bottom: calc(var(--frame) + 0.3rem);
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
   }
 
   .actions__group--left {
-    left: 0.6rem;
+    left: calc(var(--frame) + 0.45rem);
     align-items: flex-start;
   }
 
   .actions__group--right {
-    right: 0.6rem;
+    right: calc(var(--frame) + 0.45rem);
     align-items: flex-end;
+  }
+}
+
+/* Layar lanskap lebar: papan skor menampilkan nama keempat pemain. */
+@media (orientation: landscape) and (min-width: 820px) {
+  .scoreboard__pill {
+    display: none;
+  }
+
+  .scoreboard__grid {
+    display: grid;
   }
 }
 
 /* Layar lanskap yang cukup tinggi: mitra di atas meja ditampilkan bertumpuk. */
 @media (orientation: landscape) and (min-height: 560px) {
+  .game {
+    --frame: 16px;
+  }
+
   .hide-sm {
     display: inline;
   }
@@ -1647,6 +1756,93 @@ p {
   font-size: 0.72rem;
   color: var(--text-faint);
   white-space: nowrap;
+}
+
+/* Riwayat langkah terperinci: siapa memasang kartu apa, dan siapa yang pass. */
+.move-log {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.move-log--scroll {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.move-log__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.move-log__chip {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(3, 17, 11, 0.5);
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.move-log__chip b {
+  color: var(--text);
+}
+
+.move-log__chip--team b {
+  color: var(--gold-200);
+}
+
+.move-log__item {
+  display: grid;
+  grid-template-columns: 1.6rem 4.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(3, 17, 11, 0.35);
+  font-size: 0.86rem;
+}
+
+.move-log__item--pass {
+  background: rgba(233, 131, 107, 0.08);
+}
+
+.move-log__num {
+  color: var(--text-faint);
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+.move-log__who {
+  font-weight: 700;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.move-log__who--team {
+  color: var(--gold-200);
+}
+
+.move-log__move {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.move-log__move b {
+  color: var(--text);
+}
+
+.move-log__side {
+  color: var(--text-dim);
+  font-size: 0.8rem;
 }
 
 /* ---------- Overlay / sheet ---------- */

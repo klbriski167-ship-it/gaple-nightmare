@@ -17,10 +17,12 @@ Domino Gaple 4 pemain dengan 3 bot **AI Nightmare**, **Mode Advisor** untuk meja
 - **3 bot AI Nightmare** yang bermain dengan informasi jujur — tidak mengintip kartu Anda.
 - **Mode Advisor** untuk permainan nyata: masukkan kartu Anda, catat langkah di meja, dapatkan rekomendasi kartu terbaik.
 - **Rekomendasi kartu** lengkap dengan peluang menang, perkiraan poin, dan alasannya.
-- **Undo** (di permainan dan di Advisor) serta **riwayat** langkah per ronde dan antar-ronde.
+- **Undo** (di permainan dan di Advisor).
+- **Riwayat permainan terperinci**: siapa memasang kartu apa di ujung mana, siapa yang pass, dan ringkasan jumlah kartu serta pass tiap pemain.
 - **Efek suara** saat kartu diletakkan di meja, dengan tombol untuk mematikan atau menyalakannya.
 - **Offline**: PWA + service worker; semua data tersimpan di perangkat.
-- **Tata letak meja**: di layar mendatar, lawan duduk di kiri, atas, dan kanan meja, dan Anda di bawah. Di layar tegak, ketiga lawan ditampilkan di atas meja.
+- **Tata letak meja**: bingkai kayu mengelilingi meja hijau gelap. Di layar mendatar, lawan duduk di kiri, atas, dan kanan meja, dan Aku di bawah. Di layar tegak, ketiga lawan ditampilkan di atas meja.
+- **Papan skor** per pemain (di layar mendatar) dan jumlah kartu yang tersisa di tiap kursi.
 - **Tema meja hijau gelap dengan aksen emas**, nyaman di ponsel maupun desktop.
 
 ## Menjalankan di komputer
@@ -30,7 +32,7 @@ Persyaratan: Node.js 20.19+ (atau 22.12+) dan npm.
 ```bash
 npm install
 npm run dev        # server pengembangan (http://localhost:5173)
-npm test           # 78 pengujian engine
+npm test           # 79 pengujian engine
 npm run build      # build produksi ke dist/
 npm run preview    # sajikan dist/ (http://localhost:4173)
 npm run bench      # uji kekuatan AI lewat self-play
@@ -54,9 +56,11 @@ Aplikasi memakai `base: './'`, jadi bisa dipasang di sub-path mana pun (misalnya
 
 ### Melawan bot
 
-- Anda duduk di bawah dan berpartner dengan **Bot Seberang**; **Bot Kanan** dan **Bot Kiri** adalah lawan. Di layar mendatar, posisi mereka mengelilingi meja; di layar tegak, ketiganya tampil di atas meja.
+- **Aku** duduk di bawah dan berpartner dengan **Bot 2** (di atas). **Bot 1** (kanan) dan **Bot 3** (kiri) adalah lawan. Di layar mendatar, posisi mereka mengelilingi meja; di layar tegak, ketiganya tampil di atas meja.
 - Kartu yang bisa dimainkan berkilau. Ketuk kartu, lalu pilih sisi kiri atau kanan bila kedua ujung cocok.
-- **Undo** mundur ke sebelum langkah terakhir Anda. **Saran AI** menampilkan rekomendasi langkah. **Riwayat** menampilkan log ronde ini. **Ulangi dari awal** memulai ronde baru.
+- **Undo** mundur ke sebelum langkah terakhir Anda. **Saran AI** menampilkan rekomendasi langkah. **Riwayat** menampilkan langkah ronde ini secara terperinci: siapa memasang kartu apa di ujung mana dan siapa yang pass. Di menu utama, **Riwayat** menampilkan ronde yang sudah selesai beserta seluruh langkahnya.
+
+<img src="docs/screenshots/history-mobile.png" alt="Riwayat permainan terperinci" width="260"> **Ulangi dari awal** memulai ronde baru.
 - Tombol bergambar pengeras suara di bilah atas mematikan atau menyalakan bunyi kartu. Pengaturannya tersimpan.
 - Permainan disimpan otomatis. Dari menu utama, pilih **Lanjutkan Permainan** untuk melanjutkannya.
 - Target skor 50, 100, atau 200.
@@ -80,6 +84,7 @@ Mode Advisor tidak pernah meminta kartu lawan. AI menebak kartu lawan dari jumla
 
 - 28 kartu dikocok, 7 kartu untuk masing-masing pemain, tidak ada kartu tersisa.
 - Ronde pertama dibuka oleh pemilik 6-6; ronde berikutnya oleh pemenang ronde sebelumnya.
+- **Domino Rantai**: keping domino hanya boleh dipasang di ujung kiri atau kanan meja, tidak boleh disisipkan di tengah.
 - Setiap giliran, pemain memasang satu kartu yang cocok dengan salah satu ujung meja.
 - Pass hanya sah jika tidak ada kartu yang cocok. Pass memberi informasi: pemain itu tidak punya kartu dengan nilai ujung meja saat itu.
 - Ronde berakhir saat seorang pemain habis kartu (**domino**) atau setelah 4 pass berturut-turut (**meja macet**).
@@ -140,7 +145,7 @@ src/
     explain.ts     alasan rekomendasi
     advisor.ts     state Mode Advisor
     bots.ts        bot acak, heuristik, dan Nightmare
-  components/    TileView, ChainBoard, RecommendationList, Sheet
+  components/    TileView, ChainBoard, RecommendationList, Sheet, MoveLog, SoundToggle
   screens/       Home, Game, Advisor, History, Rules
   lib/           format, storage, layout, sound, useMedia
 tests/           pengujian vitest
@@ -150,6 +155,6 @@ docs/            tangkapan layar
 
 ## Pengujian
 
-`npm test` menjalankan 78 pengujian: kartu, meja, skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), Mode Advisor, dan efek suara.
+`npm test` menjalankan 79 pengujian: kartu, meja (termasuk aturan Domino Rantai), skor, ronde, pertandingan, AI (termasuk uji kekuatan lewat self-play), Mode Advisor, dan efek suara.
 
 Ikon PWA di `public/icons/` dibuat oleh `scripts/make_icons.py` (butuh Pillow) dan tidak perlu dijalankan ulang kecuali ikonnya ingin diubah.

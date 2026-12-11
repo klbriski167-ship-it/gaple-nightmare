@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { GAME_SEAT_NAMES, actionLabel, formatDateTime } from '../lib/format';
+import { MoveLog } from '../components/MoveLog';
+import { GAME_SEAT_NAMES, formatDateTime } from '../lib/format';
 import { clearHistory, loadHistory, type HistoryRecord } from '../lib/storage';
 
 function titleOf(r: HistoryRecord): string {
   if (r.result.winnerTeam === null) return 'Seri';
-  return r.result.winnerTeam === 0 ? 'Tim Anda menang' : 'Tim Lawan menang';
+  return r.result.winnerTeam === 0 ? 'Tim Aku menang' : 'Tim Lawan menang';
 }
 
 function detailOf(r: HistoryRecord): string {
@@ -17,7 +18,7 @@ function detailOf(r: HistoryRecord): string {
 
 export function HistoryScreen({ onExit }: { onExit: () => void }) {
   const [records, setRecords] = useState<HistoryRecord[]>(loadHistory);
-  const [open, setOpen] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const [confirm, setConfirm] = useState(false);
 
   return (
@@ -53,7 +54,7 @@ export function HistoryScreen({ onExit }: { onExit: () => void }) {
         </section>
       ) : (
         records.map((r) => {
-          const expanded = open === r.id;
+          const expanded = !closed.has(r.id);
           return (
             <section className="history-item" key={r.id}>
               <div className="history-item__head">
@@ -66,23 +67,23 @@ export function HistoryScreen({ onExit }: { onExit: () => void }) {
                 {detailOf(r)} · skor <b>{r.scoresAfter[0]}–{r.scoresAfter[1]}</b> (target {r.targetScore})
               </p>
               <div>
-                <button type="button" className="btn btn--sm" onClick={() => setOpen(expanded ? null : r.id)} aria-expanded={expanded}>
-                  {expanded ? 'Tutup langkah' : `Lihat ${r.actions.length} langkah`}
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  aria-expanded={expanded}
+                  onClick={() =>
+                    setClosed((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(r.id)) next.delete(r.id);
+                      else next.add(r.id);
+                      return next;
+                    })
+                  }
+                >
+                  {expanded ? 'Sembunyikan langkah' : `Tampilkan ${r.actions.length} langkah`}
                 </button>
               </div>
-              {expanded && (
-                <ol className="log">
-                  {r.actions.map((a, i) => (
-                    <li key={i} className={`log__item${a.type === 'pass' ? ' log__item--pass' : ''}`}>
-                      <span className="log__num">{i + 1}</span>
-                      <span>
-                        <span className="log__who">{GAME_SEAT_NAMES[a.seat]}</span> <span className="log__what">{actionLabel(a)}</span>
-                      </span>
-                      <span />
-                    </li>
-                  ))}
-                </ol>
-              )}
+              {expanded && <MoveLog actions={r.actions} names={GAME_SEAT_NAMES} />}
             </section>
           );
         })
